@@ -7,6 +7,7 @@ const insert = async(req, res,next, carStatusParam,transactionName) => {
             error.statusCode = 403;
             return next(error);
     }
+    
     const { transaction_name, cars_idcar } = req.body;
     const carStatus = req.carDb.status;
     const users_iduser = req.iduser;
@@ -15,8 +16,6 @@ const insert = async(req, res,next, carStatusParam,transactionName) => {
         error.statusCode = 409;
         return next(error);
         }
-        console.log(transaction_name)
-        console.log(transactionName)
         if(transaction_name !== transactionName) {
             const error = new Error('Wrong transaction type');
             error.statusCode = 422;
@@ -33,11 +32,6 @@ const insert = async(req, res,next, carStatusParam,transactionName) => {
 
     exports.getAllTransactions = async (req,res,next) => {
 
-        const page = parseInt(req.query.page) || 1;
-        const limit = 10;
-        const offset = (page - 1) * limit
-
-
         if(req.user_role === 'customer') {
             const error = new Error('Access denied');
             error.statusCode = 403;
@@ -45,11 +39,9 @@ const insert = async(req, res,next, carStatusParam,transactionName) => {
         }
         try {
 
-            const transactions = await TransactionModell.getAllTransaction(limit, offset);
+            const transactions = await TransactionModell.getAllTransaction();
             if(transactions !== null) { 
-                const totalRecords = transactions[0].totalRecords;
-                const pages = Math.ceil(totalRecords / limit);
-                res.status(200).json({message: 'Querry success', data: transactions, pages: pages });
+                res.status(200).json({message: 'Querry success', data: transactions});
             } else { 
                 res.status(200).json({message: 'There is no data in database'});
             }
@@ -60,6 +52,13 @@ const insert = async(req, res,next, carStatusParam,transactionName) => {
 
 
 exports.insertRentTransaction = async (req,res,next) => {
+    let currentDate = new Date();
+    let vehicleExpDate = req.carDb.technical_validity;
+    if(currentDate > vehicleExpDate) {
+        const error = new Error('Technical validity is expired');
+        error.statusCode = 403;
+        return next(error);
+    }
     
     return insert(req,res,next,'available','rent');
 
@@ -71,7 +70,7 @@ exports.insertRentBackTransaction = async (req,res,next) => {
 }
 
 exports.insertSoldTransaction = async (req,res,next) => {
-
+    
     return insert(req,res,next,'available','sold');
 
 }

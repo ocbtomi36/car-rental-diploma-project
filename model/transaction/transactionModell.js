@@ -14,10 +14,9 @@ module.exports = class Transaction {
 
     static async getAllTransaction(limit, offset) {
         try{
-            const [row] = await db.query('SELECT *, COUNT(idtransaction) OVER() as totalRecords FROM vw_transactions LIMIT ? OFFSET ?',[limit,offset]);
+            const [row] = await db.query('SELECT * FROM vw_transactions');
             return row.length > 0 ? row : null;
         } catch(error){
-            console.log(error);
             throw error;
         }
     }
@@ -28,7 +27,6 @@ module.exports = class Transaction {
                 [this.transaction_name, this.users_iduser, this.cars_idcar]);
                 return result.insertId;
             } catch (error) {
-                console.log(error)
                 throw error;
             }
         }

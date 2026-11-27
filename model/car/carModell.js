@@ -21,11 +21,10 @@ module.exports = class Car {
 
     static async getAllCars(){
             try {
-                const [row] = await db.query('SELECT *, COUNT(idcar) OVER() as totalRecords * FROM vw_cars LIMIT ? OFFSET ?',[limit,offset]);
+                const [row] = await db.query('SELECT * FROM vw_cars');
                     return row.length > 0 ? row : null;
             } catch (error) {
-                
-                    throw error;
+                throw error;
             }
     }
 

@@ -5,9 +5,6 @@ const User = require('../../model/user/userModell');
 
 exports.getAllCustomers = async (req,res,next) => {
 
-    const page = parseInt(req.query.page) || 1;
-    const limit = 4;
-    const offset = (page - 1) * limit
 
     try {
         if(req.user_role === 'customer') {
@@ -15,11 +12,9 @@ exports.getAllCustomers = async (req,res,next) => {
             error.statusCode = 403;
             return next(error);
         }
-        const result = await User.getAllCustomerData(offset,limit);
+        const result = await User.getAllCustomerData();
         if(result !== null) {
-            const totalRecords = result[0].totalRecords;
-            const pages = Math.ceil(totalRecords / limit);
-            res.status(200).json({message: 'Querry success', data: result, pages: pages});
+            res.status(200).json({message: 'Querry success', data: result});
         } else {
             res.status(200).json({message: 'There is no data in database'})
         }

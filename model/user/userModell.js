@@ -75,9 +75,9 @@ module.exports = class User {
         }
     }
 
-    static async getAllEmployeeData(offset,limit){
+    static async getAllEmployeeData(){
         try {
-            const [row] = await db.query('SELECT *, COUNT(iduser) OVER() as totalRecords FROM vw_employee LIMIT ? OFFSET ?',[limit,offset]);
+            const [row] = await db.query('SELECT * FROM vw_employee');
             return row.length > 0 ? row : null;
         } catch (error) {
             throw error;
@@ -163,9 +163,9 @@ module.exports = class User {
         }
          
     }
-    static async getAllCustomerData(offset, limit){
+    static async getAllCustomerData(){
         try {
-            const [row] = await db.query('SELECT *, COUNT(iduser) OVER() as totalRecords FROM vw_customer LIMIT ? OFFSET ?',[limit,offset]);
+            const [row] = await db.query('SELECT * FROM vw_customer');
             return row.length > 0 ? row : null;
         } catch (error) {
             
